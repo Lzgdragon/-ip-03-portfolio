@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>罗智高 · 数字媒体艺术 | NOCTURNE 展厅</title>
+  <meta name="description" content="罗智高，数字媒体艺术学生作品集：p5.js 静态构成、p5.js 动态交互作品与《苔缚试炼》像素平台跳跃游戏。" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="回到首页">
+      <span class="brand-sigil" aria-hidden="true"><span></span></span>
+      <span class="brand-name">罗智高<small>LUO ZHIGAO</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#home" class="nav-link is-active">首页</a>
+      <a href="#exhibits" class="nav-link">作品</a>
+      <a href="#about" class="nav-link">关于我</a>
+    </nav>
+    <div class="header-status"><i></i> EXHIBITION · 2026</div>
+  </header>
+
+  <main>
+    <!-- 展厅入口 / 首页 -->
+    <section class="hero" id="home">
+      <div class="hero-inner">
+        <div class="hero-text">
+          <p class="eyebrow"><span class="eyebrow-line"></span> DIGITAL MEDIA ART · SELECTED WORKS</p>
+          <h1 class="hero-name">罗智高</h1>
+          <p class="hero-subname">LUO&nbsp;ZHIGAO <span>/</span> 数字媒体艺术</p>
+          <p class="hero-intro">用代码作画、以交互叙事，<br />探索<em>生成视觉</em>与<em>实验性游戏</em>的边界。</p>
+          <div class="hero-cta">
+            <a href="#exhibits" class="btn btn-main">进入展厅 <span>↓</span></a>
+            <a href="#about" class="btn btn-quiet">关于我</a>
+          </div>
+          <div class="hero-entries">
+            <span class="entries-title">直接打开作品</span>
+            <div class="entries-row">
+              <button class="chip" data-open="static" type="button"><b>01</b> 秩序构成 <span>↗</span></button>
+              <button class="chip" data-open="dynamic" type="button"><b>02</b> 动态几何构成 <span>↗</span></button>
+              <button class="chip" data-open="mossbound" type="button"><b>03</b> 苔缚试炼 <span>↗</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="live-frame">
+            <div class="live-frame-top">
+              <span>LIVE CANVAS</span>
+              <span class="live-dot"></span>
+            </div>
+            <canvas id="generativeCanvas" width="520" height="420" aria-label="实时生成的动态几何视觉"></canvas>
+            <div class="live-frame-bottom">
+              <span>GENERATIVE / MOVE CURSOR</span>
+              <span>60 FPS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <span>SCROLL TO EXPLORE</span>
+        <span class="hero-foot-line"></span>
+        <span>03 EXHIBITS</span>
+      </div>
+    </section>
+
+    <!-- 作品陈列 -->
+    <section class="section exhibits" id="exhibits">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> EXHIBITS / 01 — 03</p>
+          <h2 class="section-title">展品陈列</h2>
+        </div>
+        <p class="section-note">点击即可在展厅内直接运行作品</p>
+      </div>
+
+      <!-- 展品 01 -->
+      <article class="exhibit" id="exhibit-static">
+        <div class="exhibit-no"><span>01</span><small>STATIC</small></div>
+        <div class="exhibit-stage">
+          <div class="exhibit-frame">
+            <iframe class="exhibit-thumb" data-src="works/static/index.html" title="ORDRE 秩序构成 预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+          </div>
+        </div>
+        <div class="exhibit-info">
+          <span class="exhibit-kind">p5.js 静态作品</span>
+          <h3 class="exhibit-title">ORDRE · 秩序构成</h3>
+          <p class="exhibit-oneline">以瑞士极简网格为骨架，用圆、矩形与线条构成一张静止的视觉海报。</p>
+          <dl class="exhibit-meta">
+            <div class="meta-row"><dt>创作思路</dt><dd>以 12×18 网格为秩序基准，将色块、同心圆与节奏线按模块排布；左侧深色竖带承载标题，底部编号条收束画面，在克制配色中追求平衡与呼吸感。</dd></div>
+            <div class="meta-row"><dt>用了什么技术</dt><dd class="tech-list"><span>p5.js</span><span>noLoop 静态渲染</span><span>网格系统</span><span>几何排版</span></dd></div>
+          </dl>
+          <button class="btn btn-main btn-open" data-open="static" type="button">站内打开作品 <span>↗</span></button>
+        </div>
+      </article>
+
+      <!-- 展品 02 -->
+      <article class="exhibit is-flipped" id="exhibit-dynamic">
+        <div class="exhibit-no"><span>02</span><small>MOTION</small></div>
+        <div class="exhibit-stage">
+          <div class="exhibit-frame">
+            <iframe class="exhibit-thumb" data-src="works/dynamic/index.html" title="动态几何构成 预览" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+          </div>
+        </div>
+        <div class="exhibit-info">
+          <span class="exhibit-kind">p5.js 交互 / 动态作品</span>
+          <h3 class="exhibit-title">DYNAMIC COMPOSITION · 动态几何构成</h3>
+          <p class="exhibit-oneline">让构成「生长」起来：同心圆、横条与扫描线按节拍依次展开的动画海报。</p>
+          <dl class="exhibit-meta">
+            <div class="meta-row"><dt>创作思路</dt><dd>延续第一张的网格语言，为圆、横条与竖线设定不同延迟，用 lerp 插值与 easeOut 缓动驱动逐帧生长；以 30 帧率展开，260 帧后定格，让时间成为构图的一部分。</dd></div>
+            <div class="meta-row"><dt>用了什么技术</dt><dd class="tech-list"><span>p5.js</span><span>frameCount 逐帧动画</span><span>lerp 插值</span><span>easeOut 缓动</span></dd></div>
+          </dl>
+          <button class="btn btn-main btn-open" data-open="dynamic" type="button">站内打开作品 <span>↗</span></button>
+        </div>
+      </article>
+
+      <!-- 展品 03 -->
+      <article class="exhibit exhibit--game" id="exhibit-mossbound">
+        <div class="exhibit-no"><span>03</span><small>PLAYABLE</small></div>
+        <div class="exhibit-stage">
+          <div class="exhibit-frame exhibit-frame--wide">
+            <img class="exhibit-cover" src="works/mossbound/assets/04_游戏画面图/scene_01_concept_16x9.png" alt="《苔缚试炼》游戏概念画面" loading="lazy" />
+            <span class="exhibit-badge">20 LEVELS · PLAYABLE</span>
+          </div>
+        </div>
+        <div class="exhibit-info">
+          <span class="exhibit-kind exhibit-kind--moss">Three.js 小游戏</span>
+          <h3 class="exhibit-title">THE MOSSBOUND TRIAL · 苔缚试炼</h3>
+          <p class="exhibit-oneline">苔藓与血月交织的硬核像素平台跳跃，20 关试炼等待通关。</p>
+          <dl class="exhibit-meta">
+            <div class="meta-row"><dt>创作思路</dt><dd>以「被苔藓束缚的试炼」为叙事核心，设计二段跳、冲刺与存档烛台机制，配合尖刺、荆棘与伸缩地刺三类陷阱；自制动作帧、地形、特效与音效，用递增难度营造压迫与成就感。</dd></div>
+            <div class="meta-row"><dt>用了什么技术</dt><dd class="tech-list"><span>Three.js</span><span>原生 JavaScript</span><span>HTML5 Audio</span><span>localStorage 存档</span></dd></div>
+          </dl>
+          <button class="btn btn-moss btn-open" data-open="mossbound" type="button">站内试玩游戏 <span>↗</span></button>
+        </div>
+      </article>
+    </section>
+
+    <!-- 关于我 -->
+    <section class="section about" id="about">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> ARTIST STATEMENT / 关于我</p>
+          <h2 class="section-title">关于我</h2>
+        </div>
+      </div>
+      <div class="about-panel">
+        <div class="about-quote">
+          <span class="quote-mark">“</span>
+          <p>把视觉想法写成可运行的代码，<br />让秩序与情绪在同一块画布上相遇。</p>
+          <div class="about-body">
+            <p>我是罗智高，数字媒体艺术专业的学生。喜欢为一张画面、一段交互、一个关卡反复打磨细节，也享受从网格与像素里长出作品的过程。</p>
+            <p>目前主要探索<strong>生成艺术</strong>、<strong>交互设计</strong>与<strong>实验性游戏</strong>。</p>
+          </div>
+        </div>
+        <dl class="about-list">
+          <div class="about-row"><dt>专业</dt><dd>数字媒体艺术</dd></div>
+          <div class="about-row"><dt>年级</dt><dd>本科在读</dd></div>
+          <div class="about-row"><dt>感兴趣的方向</dt><dd>生成艺术 · 交互设计 · 实验性游戏</dd></div>
+          <div class="about-row"><dt>联系方式</dt><dd><a href="mailto:lzg64394@gmail.com">lzg64394@gmail.com</a></dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 罗智高 · 数字媒体艺术作品集</span>
+    <a href="#home" class="to-top">BACK TO TOP ↑</a>
+  </footer>
+
+  <!-- 站内作品全屏视图 -->
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="作品展示" hidden>
+    <div class="viewer-bar">
+      <button class="viewer-back" id="viewerBack" type="button">← 返回展厅</button>
+      <div class="viewer-title">
+        <span class="viewer-no" id="viewerNo"></span>
+        <strong id="viewerName"></strong>
+        <span class="viewer-tip" id="viewerTip"></span>
+      </div>
+      <div class="viewer-tools">
+        <a class="viewer-tool" id="viewerNewTab" href="#" target="_blank" rel="noopener">新窗口打开 ↗</a>
+        <button class="viewer-tool viewer-close" id="viewerClose" type="button" aria-label="关闭作品视图">✕</button>
+      </div>
+    </div>
+    <div class="viewer-stage">
+      <div class="viewer-loading" id="viewerLoading">正在载入作品…</div>
+      <iframe id="viewerFrame" title="作品运行视图"></iframe>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+  <script src="cursor.js"></script>
+</body>
+</html>

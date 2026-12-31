@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE MOSSBOUND TRIAL · 苔缚试炼 — 20 关关卡 / 美术素材 / 可玩演示</title>
+<style>
+  :root{
+    --bg:#0e1611; --panel:#16221b; --panel2:#1c2a21; --line:#334534;
+    --moss:#7a8c62; --lichen:#7ed957; --gold:#f7e27a; --red:#d93434;
+    --ink:#e8e4d8; --dim:#9aa894;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:'Courier New',Consolas,monospace;line-height:1.5}
+  .wrap{max-width:1280px;margin:0 auto;padding:24px 20px 60px}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+    border-bottom:2px solid var(--line);padding-bottom:16px;margin-bottom:22px;flex-wrap:wrap}
+  h1{margin:0;font-size:26px;letter-spacing:2px;color:var(--ink);text-shadow:3px 3px 0 #4a1717}
+  h1 span{color:var(--red)}
+  .sub{color:var(--moss);font-size:12px;letter-spacing:1px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{background:var(--panel2);border:1px solid var(--line);padding:4px 10px;
+    font-size:11px;color:var(--moss);letter-spacing:1px}
+  .badge b{color:var(--gold)}
+
+  .stage-grid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:start}
+  @media(max-width:900px){.stage-grid{grid-template-columns:1fr}}
+  .screen-box{position:relative;background:#08100a;border:2px solid var(--line);
+    box-shadow:0 0 0 4px #0b120d, 0 14px 40px rgba(0,0,0,.5);overflow:hidden}
+  canvas#game{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:crosshair}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;background:rgba(8,14,10,.82);gap:12px;padding:18px;overflow:auto}
+  .overlay.hidden{display:none}
+  .overlay img.title-img{width:min(92%,720px);image-rendering:pixelated;display:block}
+  .overlay img.death-img{width:min(80%,600px);image-rendering:pixelated;display:block}
+  .btn{background:#26382a;border:2px solid var(--moss);color:var(--ink);
+    font-family:inherit;font-weight:bold;font-size:14px;letter-spacing:2px;
+    padding:10px 22px;cursor:pointer;transition:.12s;text-transform:uppercase}
+  .btn:hover{background:var(--moss);color:#0e1611}
+  .btn.red{border-color:var(--red);background:#3a1b1b}
+  .btn.red:hover{background:var(--red);color:#fff}
+  .btn.small{font-size:11px;padding:6px 12px;letter-spacing:1px}
+  .btn.gold{border-color:var(--gold);color:var(--gold)}
+  .btn.gold:hover{background:var(--gold);color:#0e1611}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .hint{color:var(--dim);font-size:12px;max-width:560px}
+  .big-title{font-size:26px;letter-spacing:4px;color:var(--gold);text-shadow:3px 3px 0 #4a1717}
+
+  .side{display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);padding:14px}
+  .card h3{margin:0 0 10px;font-size:12px;letter-spacing:2px;color:var(--gold);
+    border-bottom:1px solid var(--line);padding-bottom:6px}
+  .kv{display:flex;justify-content:space-between;font-size:12px;margin:5px 0;color:var(--dim)}
+  .kv b{color:var(--ink)}
+  .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:11px;color:var(--dim)}
+  kbd{display:inline-block;background:#26382a;border:1px solid var(--moss);
+    border-bottom-width:3px;padding:1px 6px;color:var(--ink);font-size:10px;white-space:nowrap}
+  .toggle-row{display:flex;gap:8px;flex-wrap:wrap}
+  .palette{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-top:8px}
+  .sw{height:18px;border:1px solid rgba(255,255,255,.08)}
+
+  /* Level select grid */
+  .lvl-head{display:flex;align-items:center;justify-content:space-between;width:min(96%,640px)}
+  .lvl-head .big-title{font-size:20px}
+  .lvl-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(96%,640px)}
+  .lvl-cell{background:#1c2a21;border:2px solid var(--line);padding:8px 4px;cursor:pointer;
+    transition:.1s;text-align:center;position:relative}
+  .lvl-cell:hover{border-color:var(--gold);background:#2b3f2f}
+  .lvl-cell .no{font-size:16px;font-weight:bold;color:var(--ink)}
+  .lvl-cell .nm{font-size:10px;color:var(--moss);display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lvl-cell.done{border-color:var(--lichen)}
+  .lvl-cell.done .no{color:var(--lichen)}
+  .lvl-cell.done::after{content:'✓';position:absolute;top:2px;right:5px;color:var(--gold);font-size:11px}
+  .lvl-cell.current{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+
+  .section-title{margin:36px 0 14px;font-size:16px;letter-spacing:2px;color:var(--gold);
+    border-left:4px solid var(--red);padding-left:12px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--moss);
+    font-family:inherit;font-size:12px;padding:7px 14px;cursor:pointer;letter-spacing:1px}
+  .tab.on{background:var(--moss);color:#0e1611;border-color:var(--moss);font-weight:bold}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .item{background:var(--panel);border:1px solid var(--line);overflow:hidden}
+  .item .imgwrap{background:#0a110c;padding:10px;display:flex;align-items:center;
+    justify-content:center;min-height:150px}
+  .item img{max-width:100%;max-height:230px;image-rendering:pixelated;display:block;
+    object-fit:contain;background-image:linear-gradient(45deg,#111b14 25%,transparent 25%),
+      linear-gradient(-45deg,#111b14 25%,transparent 25%),
+      linear-gradient(45deg,transparent 75%,#111b14 75%),
+      linear-gradient(-45deg,transparent 75%,#111b14 75%);
+    background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+  .item .cap{padding:8px 10px;border-top:1px solid var(--line);display:flex;
+    justify-content:space-between;align-items:center;gap:8px;font-size:11px}
+  .item .cap span{color:var(--ink)}
+  .item .cap small{color:var(--moss)}
+  .item a{color:var(--gold);text-decoration:none;font-size:10px;border:1px solid var(--line);
+    padding:2px 6px;white-space:nowrap}
+  .item a:hover{background:var(--line)}
+  .audio-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+  .audio-row{background:var(--panel);border:1px solid var(--line);padding:10px 12px}
+  .audio-row .name{font-size:12px;color:var(--ink);margin-bottom:6px;display:flex;justify-content:space-between}
+  .audio-row .name small{color:var(--moss)}
+  .audio-row audio{width:100%;height:30px;filter:invert(.85) hue-rotate(70deg)}
+  .panel-full{display:none}
+  .panel-full.on{display:block}
+  .lvl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+  .lvl-row{background:var(--panel);border:1px solid var(--line);padding:8px 10px;font-size:11px;
+    display:flex;justify-content:space-between;color:var(--dim)}
+  .lvl-row b{color:var(--ink)}
+  footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;
+    color:var(--moss);font-size:11px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>THE <span>MOSSBOUND</span> TRIAL</h1>
+      <div class="sub">苔缚试炼 · I Wanna 风格硬核像素平台跳跃 · 20 关关卡 + 3 类地刺陷阱 + 全套美术素材</div>
+    </div>
+    <div class="badges">
+      <div class="badge">风格 <b>16-bit 复古像素</b></div>
+      <div class="badge">关卡 <b>20 关</b></div>
+      <div class="badge">敌人 <b>无小怪 · 纯地刺</b></div>
+      <div class="badge">陷阱 <b>地刺 / 伸缩刺 / 倒刺</b></div>
+    </div>
+  </header>
+
+  <div class="stage-grid">
+    <div>
+      <div class="screen-box">
+        <canvas id="game" width="480" height="270"></canvas>
+
+        <div class="overlay" id="titleOverlay">
+          <img class="title-img" src="assets/05_界面图/ui_title_screen.png" alt="标题界面">
+          <div class="btn-row">
+            <button class="btn" id="startBtn">▶ START · 开始试炼</button>
+            <button class="btn gold" id="selectBtn">▦ 关卡选择 (20)</button>
+          </div>
+          <div class="hint">一碰即死的地刺陷阱：常驻铁刺、周期伸缩刺、倒挂天花板刺。配合二段跳与冲刺闯关，按 R 从存档点重来。</div>
+        </div>
+
+        <div class="overlay hidden" id="levelSelectOverlay">
+          <div class="lvl-head">
+            <div class="big-title">STAGE SELECT · 关卡选择</div>
+            <button class="btn small" id="selBackBtn">← 返回</button>
+          </div>
+          <div class="lvl-grid" id="lvlGrid"></div>
+          <div class="hint" id="selProgress">通关进度 0 / 20 · 点击任意关卡直接进入</div>
+        </div>
+
+        <div class="overlay hidden" id="deathOverlay">
+          <img class="death-img" src="assets/05_界面图/ui_death_screen.png" alt="死亡界面">
+          <div class="btn-row">
+            <button class="btn red" id="retryBtn">↻ RETRY · 存档点重试</button>
+            <button class="btn small" id="deathSelBtn">▦ 选关</button>
+          </div>
+        </div>
+
+        <div class="overlay hidden" id="winOverlay">
+          <div class="big-title" id="winTitle">STAGE CLEAR</div>
+          <div class="hint" id="winInfo"></div>
+          <div class="btn-row">
+            <button class="btn gold" id="nextBtn">▶ 下一关</button>
+            <button class="btn small" id="winSelBtn">▦ 选关</button>
+          </div>
+        </div>
+
+        <div class="overlay hidden" id="allClearOverlay">
+          <div class="big-title">ALL 20 STAGES CLEARED</div>
+          <div class="hint">你闯过了全部苔缚遗迹的地刺试炼。结算数据见右侧面板。</div>
+          <div class="btn-row">
+            <button class="btn gold" id="allSelBtn">▦ 关卡选择</button>
+            <button class="btn" id="allAgainBtn">↻ 从第一关重来</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>实时状态 / HUD</h3>
+        <div class="kv"><span>当前关卡 STAGE</span><b id="statStage">01 / 20</b></div>
+        <div class="kv"><span>关卡名</span><b id="statName">苔径初醒</b></div>
+        <div class="kv"><span>本关死亡 DEATHS</span><b id="statDeaths">0</b></div>
+        <div class="kv"><span>本关地刺 SPIKES</span><b id="statKills">0</b></div>
+        <div class="kv"><span>总死亡 TOTAL</span><b id="statTotal">0</b></div>
+        <div class="kv"><span>用时 TIME</span><b id="statTime">00:00</b></div>
+        <div class="kv"><span>存档点 CP</span><b id="statCp">起点</b></div>
+        <div class="kv"><span>冲刺 DASH</span><b id="statDash">就绪</b></div>
+        <div class="kv"><span>状态 STATE</span><b id="statState">待机</b></div>
+      </div>
+      <div class="card">
+        <h3>操作 / CONTROLS</h3>
+        <div class="keys">
+          <kbd>← →</kbd><span>左右移动（或 A / D）</span>
+          <kbd>SPACE</kbd><span>跳跃 / 二段跳（或 ↑ / W）</span>
+          <kbd>SHIFT</kbd><span>冲刺（或 X）</span>
+          <kbd>R</kbd><span>立即从存档点重来</span>
+          <kbd>ESC</kbd><span>关卡选择</span>
+          <kbd>M</kbd><span>开关背景音乐</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>演示控制 / DEMO</h3>
+        <div class="toggle-row">
+          <button class="btn small" id="demoBtn">▷ 自动演示</button>
+          <button class="btn small" id="bgmBtn">♪ 音乐：开</button>
+          <button class="btn small" id="sfxBtn">♫ 音效：开</button>
+        </div>
+        <div style="margin-top:10px;font-size:11px;color:var(--dim)">
+          自动演示展示奔跑 / 二段跳 / 冲刺 / 地刺触发 / 死亡爆裂 / 存档火花等全部动态效果。
+        </div>
+      </div>
+      <div class="card">
+        <h3>统一色板 / PALETTE</h3>
+        <div class="palette" id="palette"></div>
+        <div style="margin-top:8px;font-size:10px;color:var(--moss)">
+          角色 24×32 · 逻辑分辨率 480×270 · 整数倍放大 · 无抗锯齿
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">素材图鉴 / ASSET LIBRARY</div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="turnaround">人物三视图</button>
+    <button class="tab" data-tab="enemies">地刺 &amp; 陷阱素材</button>
+    <button class="tab" data-tab="levels">20 关一览</button>
+    <button class="tab" data-tab="scenes">游戏画面图</button>
+    <button class="tab" data-tab="bg">背景图</button>
+    <button class="tab" data-tab="tiles">地形组件</button>
+    <button class="tab" data-tab="fx">特效帧</button>
+    <button class="tab" data-tab="ui">界面图</button>
+    <button class="tab" data-tab="audio">音效 &amp; BGM</button>
+  </div>
+
+  <div class="panel-full on" id="panel-turnaround"><div class="gallery">
+    <div class="item"><div class="imgwrap"><img src="assets/01_人物三视图/hero_turnaround_sheet.png"></div>
+      <div class="cap"><span>主角三视图设定表</span><a href="assets/01_人物三视图/hero_turnaround_sheet.png" download>下载</a></div></div>
+    <div class="item"><div class="imgwrap"><img src="assets/01_人物三视图/hero_front.png"></div>
+      <div class="cap"><span>正面 FRONT（透明底）</span><a href="assets/01_人物三视图/hero_front.png" download>下载</a></div></div>
+    <div class="item"><div class="imgwrap"><img src="assets/01_人物三视图/hero_side.png"></div>
+      <div class="cap"><span>侧面 SIDE（透明底）</span><a href="assets/01_人物三视图/hero_side.png" download>下载</a></div></div>
+    <div class="item"><div class="imgwrap"><img src="assets/01_人物三视图/hero_back.png"></div>
+      <div class="cap"><span>背面 BACK（透明底）</span><a href="assets/01_人物三视图/hero_back.png" download>下载</a></div></div>
+    <div class="item"><div class="imgwrap"><img src="assets/02_角色动作帧/sprites_contact_sheet.png"></div>
+      <div class="cap"><span>游戏动作帧 &amp; 特效总览</span><a href="assets/02_角色动作帧/sprites_contact_sheet.png" download>下载</a></div></div>
+  </div></div>
+
+  <div class="panel-full" id="panel-enemies"><div class="gallery" id="enemyGallery"></div></div>
+  <div class="panel-full" id="panel-levels"><div class="lvl-list" id="levelList"></div></div>
+
+  <div class="panel-full" id="panel-scenes"><div class="gallery">
+    <div class="item"><div class="imgwrap"><img src="assets/04_游戏画面图/scene_01_concept.png"></div>
+      <div class="cap"><span>画面 01 · 血月断桥与尖刺</span><a href="assets/04_游戏画面图/scene_01_concept.png" download>下载</a></div></div>
+    <div class="item"><div class="imgwrap"><img src="assets/04_游戏画面图/scene_02_concept.png"></div>
+      <div class="cap"><span>画面 02 · 荆棘密室与存档烛台</span><a href="assets/04_游戏画面图/scene_02_concept.png" download>下载</a></div></div>
+  </div></div>
+
+  <div class="panel-full" id="panel-bg"><div class="gallery">
+    <div class="item"><div class="imgwrap"><img src="assets/03_背景图/bg_far_bloodmoon_16x9.png"></div>
+      <div class="cap"><span>远景层 · 血月枯树（视差 0.12）</span><a href="assets/03_背景图/bg_far_bloodmoon_16x9.png" download>下载</a></div></div>
+    <div class="item"><div class="imgwrap"><img src="assets/03_背景图/bg_mid_arches_16x9.png"></div>
+      <div class="cap"><span>中景层 · 苔藓石拱（视差 0.35）</span><a href="assets/03_背景图/bg_mid_arches_16x9.png" download>下载</a></div></div>
+  </div></div>
+
+  <div class="panel-full" id="panel-tiles"><div class="gallery" id="tileGallery"></div></div>
+  <div class="panel-full" id="panel-fx"><div class="gallery" id="fxGallery"></div></div>
+
+  <div class="panel-full" id="panel-ui"><div class="gallery">
+    <div class="item"><div class="imgwrap"><img src="assets/05_界面图/ui_title_screen.png"></div>
+      <div class="cap"><span>标题界面 TITLE SCREEN</span><a href="assets/05_界面图/ui_title_screen.png" download>下载</a></div></div>
+    <div class="item"><div class="imgwrap"><img src="assets/05_界面图/ui_death_screen.png"></div>
+      <div class="cap"><span>死亡界面 YOU DIED</span><a href="assets/05_界面图/ui_death_screen.png" download>下载</a></div></div>
+  </div></div>
+
+  <div class="panel-full" id="panel-audio"><div class="audio-list" id="audioList"></div></div>
+
+  <footer>
+    <span>THE MOSSBOUND TRIAL · 20 关 / 3 类地刺陷阱 / 全套像素美术 / 8-bit 音效 / 可玩演示</span>
+    <span>建议键盘游玩 · 点击素材卡「下载」可单独获取</span>
+  </footer>
+</div>
+
+<script src="assets/10_关卡数据/levels.js"></script>
+<script>
+// ---------- Palette swatches ----------
+const COLORS = ['#16221b','#33402a','#55694f','#7a8c62','#6b523c','#7ed957','#d93434','#f7e27a'];
+document.getElementById('palette').innerHTML = COLORS.map(c=>`<div class="sw" style="background:${c}" title="${c}"></div>`).join('');
+
+// ---------- Dynamic galleries ----------
+const ENEMY_ITEMS = [
+  ['06_地形组件/tile_spikes.png','常驻铁尖刺（致命）'],
+  ['06_地形组件/tile_thorn_vine.png','赤红荆棘（致命）'],
+  ['06_地形组件/tile_broken_edge.png','断裂边缘 / 深渊'],
+  ['06_地形组件/tile_checkpoint.png','存档烛台'],
+  ['07_特效帧/fx_hit_flash.png','命中白闪'],
+  ['07_特效帧/fx_screen_crack.png','死亡屏幕裂纹'],
+  ['07_特效帧/fx_death_0.png','死亡爆裂 · 帧1'],
+  ['07_特效帧/fx_death_5.png','死亡爆裂 · 帧6'],
+];
+document.getElementById('enemyGallery').innerHTML = ENEMY_ITEMS.map(([f,label])=>
+  `<div class="item"><div class="imgwrap"><img src="assets/${f}"></div>
+   <div class="cap"><span>${label}</span><a href="assets/${f}" download>下载</a></div></div>`).join('');
+
+document.getElementById('levelList').innerHTML = LEVELS.map((lv,i)=>
+  `<div class="lvl-row"><span><b>${String(i+1).padStart(2,'0')}</b> ${lv.name}</span>
+   <span>平台${lv.plat.length} 地刺${lv.spikes.length+lv.pop.length+lv.ceil.length}</span></div>`).join('');
+
+const TILES = [
+  ['06_地形组件/tile_moss_stone.png','苔藓石地块'],['06_地形组件/tile_brick_wall.png','石砖墙'],
+  ['06_地形组件/tile_soil_moss.png','泥土草皮'],['06_地形组件/tile_stone_brick.png','裂纹石砖'],
+  ['06_地形组件/tile_spikes.png','致命铁尖刺'],['06_地形组件/tile_thorn_vine.png','赤红荆棘'],
+  ['06_地形组件/tile_broken_edge.png','断裂边缘'],['06_地形组件/tile_checkpoint.png','存档烛台']
+];
+document.getElementById('tileGallery').innerHTML = TILES.map(([f,label])=>
+  `<div class="item"><div class="imgwrap"><img src="assets/${f}"></div>
+   <div class="cap"><span>${label}</span><a href="assets/${f}" download>下载</a></div></div>`).join('');
+
+const FX = [];
+for(let i=0;i<6;i++) FX.push([`fx_death_${i}.png`,`死亡爆裂 ${i+1}/6`]);
+for(let i=0;i<4;i++) FX.push([`fx_land_dust_${i}.png`,`落地烟尘 ${i+1}/4`]);
+for(let i=0;i<4;i++) FX.push([`fx_jump_puff_${i}.png`,`起跳气浪 ${i+1}/4`]);
+for(let i=0;i<4;i++) FX.push([`fx_firefly_${i}.png`,`萤火闪烁 ${i+1}/4`]);
+for(let i=0;i<4;i++) FX.push([`fx_checkpoint_${i}.png`,`存档火花 ${i+1}/4`]);
+FX.push(['fx_dash_afterimage.png','冲刺残影'],['fx_hit_flash.png','命中白闪'],['fx_screen_crack.png','死亡屏幕裂纹']);
+document.getElementById('fxGallery').innerHTML = FX.map(([f,label])=>
+  `<div class="item"><div class="imgwrap"><img src="assets/07_特效帧/${f}"></div>
+   <div class="cap"><span>${label}</span><a href="assets/07_特效帧/${f}" download>下载</a></div></div>`).join('');
+
+const AUDIO = [
+  ['bgm_mossbound_trial.wav','循环 BGM · 苔缚试炼'],
+  ['sfx_jump.wav','跳跃'],['sfx_double_jump.wav','二段跳'],
+  ['sfx_dash.wav','冲刺'],['sfx_land.wav','落地'],
+  ['sfx_death.wav','死亡'],['sfx_spike.wav','尖刺触发'],
+  ['sfx_spike_up.wav','伸缩地刺弹起'],['sfx_checkpoint.wav','存档点亮'],
+  ['sfx_stage_clear.wav','过关'],['sfx_win.wav','全通关'],
+  ['sfx_menu_move.wav','菜单移动'],['sfx_menu_select.wav','菜单确认']
+];
+document.getElementById('audioList').innerHTML = AUDIO.map(([f,label])=>
+  `<div class="audio-row"><div class="name"><span>${label}</span><small>${f}</small></div>
+   <audio controls preload="none" src="assets/09_音效与BGM/${f}"></audio></div>`).join('');
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.panel-full').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  document.getElementById('panel-'+t.dataset.tab).classList.add('on');
+});
+
+// ---------- Asset preloader ----------
+const IMG = {};
+const imgPaths = {
+  far:'assets/03_背景图/bg_far_bloodmoon_16x9.png',
+  mid:'assets/03_背景图/bg_mid_arches_16x9.png',
+  deathCrack:'assets/07_特效帧/fx_screen_crack.png',
+  checkpoint:'assets/06_地形组件/tile_checkpoint.png',
+};
+for(const [pose,n] of Object.entries({idle:2,run:4,jump:1,fall:1,dash:1,wall:1,dead:1})){
+  IMG[pose]=[];
+  for(let i=0;i<n;i++) IMG[pose].push('assets/02_角色动作帧/hero_'+pose+'_'+i+'.png');
+}
+IMG.fxDeath=[]; for(let i=0;i<6;i++) IMG.fxDeath.push('assets/07_特效帧/fx_death_'+i+'.png');
+IMG.fxDust=[]; for(let i=0;i<4;i++) IMG.fxDust.push('assets/07_特效帧/fx_land_dust_'+i+'.png');
+IMG.fxPuff=[]; for(let i=0;i<4;i++) IMG.fxPuff.push('assets/07_特效帧/fx_jump_puff_'+i+'.png');
+IMG.fxFirefly=[]; for(let i=0;i<4;i++) IMG.fxFirefly.push('assets/07_特效帧/fx_firefly_'+i+'.png');
+IMG.fxCp=[]; for(let i=0;i<4;i++) IMG.fxCp.push('assets/07_特效帧/fx_checkpoint_'+i+'.png');
+IMG.fxPop=[]; for(let i=0;i<4;i++) IMG.fxPop.push('assets/07_特效帧/fx_enemy_pop_'+i+'.png');
+IMG.afterimage='assets/07_特效帧/fx_dash_afterimage.png';
+IMG.enemy={};
+for(const t of ['slime','skeleton','spore']){
+  IMG.enemy[t]=[];
+  for(let i=0;i<2;i++) IMG.enemy[t].push('assets/08_小怪素材_已停用/enemy_'+t+'_'+i+'.png');
+}
+
+const LOAD = {};
+const allPaths = [...Object.values(imgPaths), ...Object.values(IMG).flat(2)].filter(x=>typeof x==='string');
+Promise.all([...new Set(allPaths)].map(p=>new Promise(res=>{
+  const im=new Image(); im.onload=()=>{LOAD[p]=im;res()}; im.onerror=()=>res(); im.src=p;
+}))).then(()=>{ ready=true; requestAnimationFrame(loop); });
+
+// ---------- Audio ----------
+let bgmOn=true, sfxOn=true, bgmEl=null;
+function playSfx(name){
+  if(!sfxOn) return;
+  try{ const a=new Audio('assets/09_音效与BGM/'+name+'.wav'); a.volume=0.55; a.play(); }catch(e){}
+}
+function startBgm(){
+  if(!bgmEl){ bgmEl=new Audio('assets/09_音效与BGM/bgm_mossbound_trial.wav'); bgmEl.loop=true; bgmEl.volume=0.35; }
+  if(bgmOn) bgmEl.play().catch(()=>{});
+}
+document.getElementById('bgmBtn').onclick=e=>{
+  bgmOn=!bgmOn; e.target.textContent='♪ 音乐：'+(bgmOn?'开':'关');
+  if(bgmOn) startBgm(); else if(bgmEl) bgmEl.pause();
+};
+document.getElementById('sfxBtn').onclick=e=>{
+  sfxOn=!sfxOn; e.target.textContent='♫ 音效：'+(sfxOn?'开':'关');
+};
+
+// ---------- Progress persistence ----------
+const SAVE_KEY='mossbound_progress_v1';
+let progress = {cleared:Array(20).fill(false), best:Array(20).fill(null)};
+try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)); if(s && s.cleared) progress=s; }catch(e){}
+function saveProgress(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(progress)); }catch(e){} }
+function renderLevelGrid(){
+  const grid=document.getElementById('lvlGrid');
+  grid.innerHTML=LEVELS.map((lv,i)=>
+    `<div class="lvl-cell ${progress.cleared[i]?'done':''} ${i===levelIdx?'current':''}" data-i="${i}">
+       <div class="no">${String(i+1).padStart(2,'0')}</div><span class="nm">${lv.name}</span>
+     </div>`).join('');
+  grid.querySelectorAll('.lvl-cell').forEach(c=>c.onclick=()=>{
+    playSfx('sfx_menu_select.wav'); startLevel(parseInt(c.dataset.i));
+  });
+  const n=progress.cleared.filter(Boolean).length;
+  document.getElementById('selProgress').textContent=`通关进度 ${n} / 20 · 点击任意关卡直接进入`;
+}
+
+// ---------- Game ----------
+const cv=document.getElementById('game'), ctx=cv.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+const W=480,H=270, GRAV=0.42, MOVE=2.35, JUMP=-7.3, JUMP2=-6.7, DASHV=7.4;
+const ESIZE={slime:[20,16],skeleton:[18,22],spore:[20,20]};
+
+let state='title', ready=false, keys={}, frame=0;
+let levelIdx=0, LV=null, PLATFORMS=[], SPIKES=[], POPS=[], CEILS=[], ENEMIES=[], CPS=[], GOAL=[0,0];
+let deaths=0, kills=0, totalDeaths=0, startTime=0, elapsed=0;
+let cpX=40, cpY=192, cpLabel='起点';
+let shake=0, deathTimer=0, deathFxFrame=0, dustFx=null, puffFx=null, cpFx=null;
+let particles=[], ghosts=[], fireflies=[], popFx=[];
+let demo=false, demoTimer=0, demoJumpPrev=false;
+let camX=0;
+
+const hero={x:40,y:192,w:20,h:30,vx:0,vy:0,onGround:false,jumps:0,
+  facing:1,dashTimer:0,dashCd:0,coyote:0,jumpBuf:0,pose:'idle',anim:0};
+
+for(let i=0;i<26;i++) fireflies.push({
+  x:Math.random()*(W+200)-100, y:40+Math.random()*180,
+  ph:Math.random()*Math.PI*2, sp:0.15+Math.random()*0.35,
+  px:Math.random()*1600
+});
+
+function loadLevel(idx){
+  levelIdx=idx; LV=LEVELS[idx];
+  PLATFORMS=LV.plat.map(p=>p.slice());
+  SPIKES=LV.spikes.map(s=>s.slice());
+  POPS=LV.pop.map(p=>({x:p[0],y:p[1],w:p[2],period:p[3],phase:p[4],duty:p[5],up:false,prevUp:false}));
+  CEILS=LV.ceil.map(c=>c.slice());
+  ENEMIES=LV.enemies.map(e=>({x:e[0],y:e[1],type:e[2],minX:e[3],maxX:e[4],speed:e[5],dir:1,alive:true,anim:0}));
+  CPS=LV.cps.map(c=>c.slice());
+  GOAL=LV.goal.slice();
+  cpX=LV.spawn[0]; cpY=LV.spawn[1]; cpLabel='起点';
+  deaths=0; kills=0; startTime=performance.now(); elapsed=0;
+  camX=0; popFx=[]; particles=[]; ghosts=[];
+  resetPlayer();
+}
+function resetPlayer(){
+  hero.x=cpX; hero.y=cpY; hero.vx=0; hero.vy=0; hero.jumps=0;
+  hero.onGround=false; hero.dashTimer=0; hero.dashCd=0; hero.coyote=0; hero.jumpBuf=0;
+  hero.pose='idle'; hero.facing=1; ghosts=[]; particles=[];
+  // revive enemies
+  for(let i=0;i<LV.enemies.length;i++){
+    const e=ENEMIES[i]; e.alive=true; e.x=LV.enemies[i][0]; e.dir=1;
+  }
+  updateHud();
+}
+function die(bySpike){
+  if(state!=='play') return;
+  deaths++; totalDeaths++; state='dying'; deathTimer=0; deathFxFrame=0; shake=9;
+  playSfx(bySpike?'sfx_spike.wav':'sfx_death.wav');
+  if(!bySpike) setTimeout(()=>playSfx('sfx_death.wav'),90);
+  for(let i=0;i<26;i++){
+    const a=Math.random()*Math.PI*2, s=1+Math.random()*4;
+    particles.push({x:hero.x+10,y:hero.y+15,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,
+      life:40+Math.random()*24,c:['#d93434','#a82020','#e8e4d8','#7ed957'][i%4],sz:1+(i%2)});
+  }
+  updateHud();
+}
+function respawn(){ resetPlayer(); state='play'; document.getElementById('deathOverlay').classList.add('hidden'); }
+function startLevel(idx){
+  loadLevel(idx);
+  state='play';
+  ['titleOverlay','levelSelectOverlay','deathOverlay','winOverlay','allClearOverlay']
+    .forEach(id=>document.getElementById(id).classList.add('hidden'));
+  startBgm(); playSfx('sfx_menu_select.wav');
+  renderLevelGrid();
+}
+function openLevelSelect(){
+  state='levelselect';
+  ['titleOverlay','deathOverlay','winOverlay','allClearOverlay'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  renderLevelGrid();
+  document.getElementById('levelSelectOverlay').classList.remove('hidden');
+  playSfx('sfx_menu_move.wav');
+}
+function backToTitle(){
+  state='title';
+  ['levelSelectOverlay','deathOverlay','winOverlay','allClearOverlay'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById('titleOverlay').classList.remove('hidden');
+}
+function clearStage(){
+  progress.cleared[levelIdx]=true;
+  const d=Math.floor(elapsed);
+  if(progress.best[levelIdx]===null || deaths<progress.best[levelIdx].deaths)
+    progress.best[levelIdx]={deaths,time:d};
+  saveProgress();
+  if(levelIdx>=LEVELS.length-1){
+    state='allclear'; playSfx('sfx_win.wav');
+    document.getElementById('allClearOverlay').classList.remove('hidden');
+  }else{
+    state='stageclear'; playSfx('sfx_stage_clear.wav');
+    document.getElementById('winTitle').textContent=`STAGE ${String(levelIdx+1).padStart(2,'0')} CLEAR`;
+    document.getElementById('winInfo').textContent=
+      `${LV.name} · 本关死亡 ${deaths} 次 · 用时 ${Math.floor(elapsed/60)}分${Math.floor(elapsed%60)}秒`;
+    document.getElementById('nextBtn').textContent=`▶ 下一关：${LEVELS[levelIdx+1].name}`;
+    document.getElementById('winOverlay').classList.remove('hidden');
+  }
+}
+
+// input
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) e.preventDefault();
+  if(!keys[k] && (k===' '||k==='arrowup'||k==='w')) hero.jumpBuf=6;
+  keys[k]=true;
+  if(k==='r' && (state==='play'||state==='dying')) respawn();
+  if(k==='m') document.getElementById('bgmBtn').click();
+  if(k==='escape' && state!=='title' && state!=='levelselect') openLevelSelect();
+  if(state==='title' && (k===' '||k==='enter')) startLevel(0);
+  if(state==='dead' && (k===' '||k==='enter'||k==='r')) respawn();
+  if(state==='stageclear' && (k===' '||k==='enter')) startLevel(levelIdx+1);
+});
+addEventListener('keyup',e=>{ keys[e.key.toLowerCase()]=false; });
+document.getElementById('startBtn').onclick=()=>startLevel(0);
+document.getElementById('selectBtn').onclick=openLevelSelect;
+document.getElementById('selBackBtn').onclick=backToTitle;
+document.getElementById('retryBtn').onclick=respawn;
+document.getElementById('deathSelBtn').onclick=openLevelSelect;
+document.getElementById('nextBtn').onclick=()=>startLevel(levelIdx+1);
+document.getElementById('winSelBtn').onclick=openLevelSelect;
+document.getElementById('allSelBtn').onclick=openLevelSelect;
+document.getElementById('allAgainBtn').onclick=()=>startLevel(0);
+document.getElementById('demoBtn').onclick=e=>{
+  demo=!demo; e.target.textContent=demo?'■ 停止演示':'▷ 自动演示';
+  if(demo){ startLevel(0); demoTimer=0; demoJumpPrev=false; }
+};
+
+function aabb(ax,ay,aw,ah,bx,by,bw,bh){
+  return ax<bx+bw && ax+aw>bx && ay<by+bh && ay+ah>by;
+}
+function solidAt(nx,ny){
+  for(const p of PLATFORMS) if(aabb(nx,ny,hero.w,hero.h,p[0],p[1],p[2],p[3])) return p;
+  return null;
+}
+
+function autoDemo(){
+  demoTimer++;
+  const x=hero.x;
+  keys['arrowright']=true; keys['arrowleft']=false;
+  // look ahead for a gap or an enemy/spike ahead
+  let gapAhead=false, hazardAhead=false;
+  const onPlat=PLATFORMS.find(p=>x>=p[0]-4 && x<=p[0]+p[2] && Math.abs(hero.y+hero.h-p[1])<8);
+  if(onPlat && x>onPlat[0]+onPlat[2]-34) gapAhead=true;
+  for(const s of SPIKES) if(s[0]>x && s[0]-x<42 && s[0]-x>-4) hazardAhead=true;
+  for(const p of POPS) if(p.up && p.x>x && p.x-x<40) hazardAhead=true;
+  for(const e of ENEMIES) if(e.alive && e.x>x && e.x-x<44 && e.x-x>-6) hazardAhead=true;
+  for(const c of CEILS) if(x>c[0]-20 && x<c[0]+c[2]+10) hazardAhead=true;
+  const wantJump=hero.onGround && (gapAhead || hazardAhead);
+  if(wantJump && !demoJumpPrev) hero.jumpBuf=6;
+  // double jump if rising over a wide gap
+  if(!hero.onGround && hero.vy>0 && hero.jumps===1 && gapAhead && hero.jumpBuf===0) hero.jumpBuf=6;
+  demoJumpPrev=wantJump;
+  keys['shift']=(hazardAhead && hero.dashCd<=0 && !hero.onGround);
+  if(demoTimer>60*60*3){ demo=false; document.getElementById('demoBtn').textContent='▷ 自动演示'; }
+}
+
+function update(){
+  frame++;
+  if(state==='title'||state==='levelselect'||state==='stageclear'||state==='allclear') return;
+  if(state==='dead') return;
+  if(state==='dying'){
+    deathTimer++; deathFxFrame=Math.min(5,Math.floor(deathTimer/6));
+    shake*=0.9;
+    for(const p of particles){ p.x+=p.vx; p.y+=p.vy; p.vy+=0.12; p.life--; }
+    particles=particles.filter(p=>p.life>0);
+    if(deathTimer>50){
+      if(demo){ respawn(); }
+      else { state='dead'; document.getElementById('deathOverlay').classList.remove('hidden'); }
+    }
+    return;
+  }
+  if(demo) autoDemo();
+  elapsed=(performance.now()-startTime)/1000;
+  if(shake>0) shake*=0.86;
+
+  // retractable spike timers
+  for(const p of POPS){
+    p.prevUp=p.up;
+    const t=(frame+p.phase)%p.period;
+    p.up = t < p.period*p.duty;
+    if(p.up && !p.prevUp && Math.abs(p.x-hero.x)<200) playSfx('sfx_spike_up.wav');
+  }
+  // enemies patrol
+  for(const e of ENEMIES){
+    if(!e.alive) continue;
+    e.anim++;
+    e.x += e.dir*e.speed;
+    if(e.x<=e.minX){ e.x=e.minX; e.dir=1; }
+    if(e.x>=e.maxX){ e.x=e.maxX; e.dir=-1; }
+  }
+  // pop VFX
+  for(const f of popFx) f.f+=0.5;
+  popFx=popFx.filter(f=>f.f<4);
+
+  // timers
+  if(hero.dashCd>0) hero.dashCd--;
+  if(hero.coyote>0) hero.coyote--;
+  if(hero.jumpBuf>0) hero.jumpBuf--;
+
+  let dir=0;
+  if(keys['arrowleft']||keys['a']) dir-=1;
+  if(keys['arrowright']||keys['d']) dir+=1;
+  if(hero.dashTimer>0){
+    hero.dashTimer--;
+    hero.vx=hero.facing*DASHV; hero.vy=0;
+    if(frame%2===0) ghosts.push({x:hero.x,y:hero.y,f:hero.facing,life:12});
+  }else{
+    hero.vx=dir*MOVE;
+    if(dir!==0) hero.facing=dir;
+    hero.vy=Math.min(hero.vy+GRAV,9);
+  }
+  if(hero.jumpBuf>0 && hero.dashTimer<=0){
+    if(hero.onGround||hero.coyote>0){
+      hero.vy=JUMP; hero.onGround=false; hero.coyote=0; hero.jumps=1; hero.jumpBuf=0;
+      puffFx={x:hero.x+10,y:hero.y+hero.h,f:0}; playSfx('sfx_jump.wav');
+    }else if(hero.jumps<2){
+      hero.vy=JUMP2; hero.jumps=2; hero.jumpBuf=0;
+      puffFx={x:hero.x+10,y:hero.y+hero.h,f:0}; playSfx('sfx_double_jump.wav');
+    }
+  }
+  if((keys['shift']||keys['x']) && hero.dashCd<=0 && hero.dashTimer<=0){
+    hero.dashTimer=10; hero.dashCd=42; playSfx('sfx_dash.wav');
+  }
+
+  // move X
+  hero.x+=hero.vx;
+  let hit=solidAt(hero.x,hero.y);
+  if(hit){
+    if(hero.vx>0) hero.x=hit[0]-hero.w;
+    else if(hero.vx<0) hero.x=hit[0]+hit[2];
+    hero.vx=0; hero.dashTimer=0;
+  }
+  hero.x=Math.max(0,Math.min(LV.len-hero.w,hero.x));
+
+  // move Y
+  let wasGround=hero.onGround;
+  hero.onGround=false;
+  hero.y+=hero.vy;
+  hit=solidAt(hero.x,hero.y);
+  if(hit){
+    if(hero.vy>0){
+      hero.y=hit[1]-hero.h; hero.onGround=true; hero.jumps=0; hero.coyote=6;
+      if(!wasGround){ dustFx={x:hero.x+10,y:hero.y+hero.h,f:0}; playSfx('sfx_land.wav'); }
+    }else if(hero.vy<0){ hero.y=hit[1]+hit[3]; }
+    hero.vy=0; hero.dashTimer=0;
+  }
+
+  // persistent ground spikes (rise 12px above platform top)
+  for(const s of SPIKES){
+    if(aabb(hero.x+2,hero.y+3,hero.w-4,hero.h-3,s[0],s[1]-11,s[2],12)){ die(true); return; }
+  }
+  // retractable spikes (only when up)
+  for(const p of POPS){
+    if(p.up && aabb(hero.x+2,hero.y+3,hero.w-4,hero.h-3,p.x,p.y-11,p.w,12)){ die(true); return; }
+  }
+  // ceiling spikes
+  for(const c of CEILS){
+    if(aabb(hero.x+2,hero.y+2,hero.w-4,hero.h-4,c[0],c[1],c[2],10)){ die(true); return; }
+  }
+  // enemy collisions
+  for(const e of ENEMIES){
+    if(!e.alive) continue;
+    const [ew,eh]=ESIZE[e.type];
+    if(aabb(hero.x+2,hero.y+2,hero.w-4,hero.h-2,e.x,e.y,ew,eh)){
+      const stomp = hero.vy>0 && (hero.y+hero.h) <= e.y+eh*0.55;
+      if(stomp && e.type!=='spore'){
+        e.alive=false; kills++; hero.vy=-5.6; hero.jumps=1; shake=3;
+        popFx.push({x:e.x+ew/2,y:e.y+eh/2,f:0});
+        playSfx('sfx_stomp.wav'); updateHud();
+      }else{
+        if(e.type==='spore') playSfx('sfx_enemy_hurt.wav');
+        die(false); return;
+      }
+    }
+  }
+  // fell into pit
+  if(hero.y>H+20){ die(false); return; }
+
+  // checkpoints
+  for(const c of CPS){
+    if(aabb(hero.x,hero.y,hero.w,hero.h,c[0]-10,c[1]-28,20,30) && cpLabel!==c[2]){
+      cpX=c[0]-10; cpY=c[1]-30; cpLabel=c[2]; cpFx={x:c[0],y:c[1]-16,f:0};
+      playSfx('sfx_checkpoint.wav'); updateHud();
+    }
+  }
+  // goal
+  if(hero.x+hero.w>GOAL[0] && hero.y+hero.h>GOAL[1]-40){ clearStage(); return; }
+
+  if(hero.dashTimer>0) hero.pose='dash';
+  else if(!hero.onGround) hero.pose=hero.vy<0?'jump':'fall';
+  else if(dir!==0) hero.pose='run';
+  else hero.pose='idle';
+  hero.anim++;
+  if(dustFx){ dustFx.f++; if(dustFx.f>=4) dustFx=null; }
+  if(puffFx){ puffFx.f++; if(puffFx.f>=4) puffFx=null; }
+  if(cpFx){ cpFx.f+=0.25; if(cpFx.f>=4) cpFx=null; }
+  for(const g of ghosts) g.life--;
+  ghosts=ghosts.filter(g=>g.life>0);
+  updateHud();
+}
+
+function updateHud(){
+  document.getElementById('statStage').textContent=String(levelIdx+1).padStart(2,'0')+' / 20';
+  document.getElementById('statName').textContent=LV?LV.name:'-';
+  document.getElementById('statDeaths').textContent=deaths;
+  document.getElementById('statKills').textContent=LV?(LV.spikes.length+LV.pop.length+LV.ceil.length):0;
+  document.getElementById('statTotal').textContent=totalDeaths;
+  const m=String(Math.floor(elapsed/60)).padStart(2,'0'), s=String(Math.floor(elapsed%60)).padStart(2,'0');
+  document.getElementById('statTime').textContent=m+':'+s;
+  document.getElementById('statCp').textContent=cpLabel;
+  document.getElementById('statDash').textContent=hero.dashCd<=0?'就绪':(hero.dashCd/42*100).toFixed(0)+'%';
+  const names={idle:'待机',run:'奔跑',jump:'跳跃',fall:'下落',dash:'冲刺',wall:'贴墙',dead:'死亡'};
+  document.getElementById('statState').textContent=names[hero.pose]||'待机';
+}
+
+function drawImg(path,x,y,w,h,flip){
+  const im=LOAD[path]; if(!im) return;
+  ctx.save();
+  if(flip){ ctx.translate(x+w,y); ctx.scale(-1,1); ctx.drawImage(im,0,0,w,h); }
+  else ctx.drawImage(im,x,y,w,h);
+  ctx.restore();
+}
+function drawPlatform(p){
+  const [x,y,w,h]=p, sx=x-camX;
+  if(sx>W||sx+w<0) return;
+  ctx.fillStyle='#3d4a3b'; ctx.fillRect(sx,y+4,w,h-4);
+  ctx.fillStyle='#2c382d';
+  for(let bx=0;bx<w;bx+=16) for(let by=0;by<h-4;by+=12)
+    if(((bx/16+by/12)|0)%2===0) ctx.fillRect(sx+bx+1,y+4+by+1,14,10);
+  ctx.fillStyle='#55644f';
+  for(let bx=8;bx<w;bx+=16) ctx.fillRect(sx+bx,y+12,1,Math.min(10,h-16));
+  ctx.fillStyle='#7a8c62'; ctx.fillRect(sx,y,w,4);
+  ctx.fillStyle='#7ed957';
+  for(let bx=0;bx<w;bx+=7) if((bx*7+p[0])%3!==0) ctx.fillRect(sx+bx,y,4,2);
+  ctx.fillStyle='#4a7a42';
+  for(let bx=6;bx<w-4;bx+=23){
+    const len=5+((bx*13+p[0])%9);
+    ctx.fillRect(sx+bx,y+4,2,len); ctx.fillRect(sx+bx-1,y+4+len,3,2);
+  }
+  ctx.fillStyle='#1a241b'; ctx.fillRect(sx,y+h-2,w,2);
+}
+function drawSpikeRow(x,y,w,up=true){
+  const sx=x-camX;
+  if(sx>W||sx+w<0) return;
+  // metal base plate sitting on the platform top (y = platform surface)
+  ctx.fillStyle='#5a6066'; ctx.fillRect(sx,y-2,w,3);
+  ctx.fillStyle='#3a4246'; ctx.fillRect(sx,y-1,w,1);
+  if(!up){ // retracted: show red warning slot
+    ctx.fillStyle='rgba(217,52,52,.6)'; ctx.fillRect(sx,y-3,w,2);
+    for(let i=0;i<w;i+=8){ ctx.fillStyle='#2b3235'; ctx.fillRect(sx+i+2,y-2,3,2); }
+    return;
+  }
+  for(let i=0;i<w;i+=8){
+    // spike rises 12px ABOVE the platform top
+    ctx.fillStyle='#9ba5aa';
+    ctx.beginPath(); ctx.moveTo(sx+i,y); ctx.lineTo(sx+i+4,y-12); ctx.lineTo(sx+i+8,y); ctx.fill();
+    ctx.fillStyle='#e8e4d8';
+    ctx.beginPath(); ctx.moveTo(sx+i+4,y-12); ctx.lineTo(sx+i+6,y-6); ctx.lineTo(sx+i+4,y-4); ctx.fill();
+    ctx.fillStyle='#5f666c';
+    ctx.beginPath(); ctx.moveTo(sx+i,y); ctx.lineTo(sx+i+4,y-12); ctx.lineTo(sx+i+3,y); ctx.fill();
+  }
+  ctx.fillStyle='rgba(217,52,52,.55)'; ctx.fillRect(sx,y-1,w,1);
+}
+function drawCeilSpikes(c){
+  const sx=c[0]-camX, sy=c[1];
+  if(sx>W||sx+c[2]<0) return;
+  ctx.fillStyle='#3a4448'; ctx.fillRect(sx,sy-4,c[2],4);
+  for(let i=0;i<c[2];i+=8){
+    ctx.fillStyle='#9ba5aa';
+    ctx.beginPath(); ctx.moveTo(sx+i,sy); ctx.lineTo(sx+i+4,sy+11); ctx.lineTo(sx+i+8,sy); ctx.fill();
+    ctx.fillStyle='#e8e4d8';
+    ctx.beginPath(); ctx.moveTo(sx+i+4,sy+11); ctx.lineTo(sx+i+5,sy+5); ctx.lineTo(sx+i+3,sy+5); ctx.fill();
+  }
+  ctx.fillStyle='rgba(217,52,52,.4)'; ctx.fillRect(sx,sy-5,c[2],1);
+}
+function drawCheckpoint(c){
+  const sx=c[0]-camX, sy=c[1];
+  drawImg(imgPaths.checkpoint, sx-10,sy-36,20,36);
+  if(cpLabel===c[2]){
+    ctx.fillStyle='#f7e27a'; ctx.fillRect(sx-2,sy-40+Math.sin(frame*0.3),4,6);
+    ctx.fillStyle='#fff8d0'; ctx.fillRect(sx-1,sy-39,2,3);
+  }
+}
+function drawGoal(){
+  const sx=GOAL[0]-camX, sy=GOAL[1];
+  ctx.fillStyle='#2d3a2e'; ctx.fillRect(sx-12,sy-52,24,52);
+  ctx.fillStyle='#7ed957'; ctx.fillRect(sx-8,sy-48,16,44);
+  ctx.fillStyle='#16221b'; ctx.fillRect(sx-5,sy-45,10,38);
+  ctx.fillStyle='#f7e27a';
+  for(let i=0;i<4;i++) ctx.fillRect(sx-2+Math.sin(frame*0.1+i)*2,sy-40+i*8,4,3);
+}
+function drawEnemy(e){
+  const [ew,eh]=ESIZE[e.type], sx=e.x-camX, sy=e.y;
+  if(sx+ew<0||sx>W) return;
+  const im=IMG.enemy[e.type][Math.floor(e.anim/10)%2];
+  drawImg(im,sx,sy,ew,eh,e.dir<0);
+  // toxic aura for spore
+  if(e.type==='spore' && frame%20<10){ ctx.fillStyle='rgba(126,217,87,.5)'; ctx.fillRect(sx+3,sy-2,2,2); }
+}
+
+function render(){
+  ctx.fillStyle='#16221b'; ctx.fillRect(0,0,W,H);
+  ctx.save();
+  if(shake>0.3) ctx.translate((Math.random()-0.5)*shake,(Math.random()-0.5)*shake);
+
+  const far=LOAD[imgPaths.far];
+  if(far){ const ox=-(camX*0.12)%W; ctx.drawImage(far,ox,0,W,H); ctx.drawImage(far,ox+W,0,W,H); }
+  const mid=LOAD[imgPaths.mid];
+  if(mid){ const ox=-(camX*0.35)%W; ctx.globalAlpha=0.9;
+    ctx.drawImage(mid,ox,0,W,H); ctx.drawImage(mid,ox+W,0,W,H); ctx.globalAlpha=1; }
+  ctx.fillStyle='rgba(22,34,27,.28)'; ctx.fillRect(0,150,W,120);
+
+  const ff=IMG.fxFirefly[Math.floor(frame/8)%4];
+  for(const f of fireflies){
+    const sx=(f.x+f.px-camX*0.5)%(W+120)-40;
+    const sy=f.y+Math.sin(frame*f.sp+f.ph)*9;
+    drawImg(ff,sx,sy,8,8);
+  }
+
+  for(const p of PLATFORMS) drawPlatform(p);
+  for(const c of CPS) drawCheckpoint(c);
+  drawGoal();
+  for(const c of CEILS) drawCeilSpikes(c);
+  for(const s of SPIKES) drawSpikeRow(s[0],s[1],s[2],true);
+  for(const p of POPS) drawSpikeRow(p.x,p.y,p.w,p.up);
+  for(const e of ENEMIES) if(e.alive) drawEnemy(e);
+  for(const f of popFx) drawImg(IMG.fxPop[Math.floor(f.f)%4],f.x-10,f.y-10,20,20);
+  if(cpFx) drawImg(IMG.fxCp[Math.floor(cpFx.f)%4],cpFx.x-camX-10,cpFx.y-10,20,20);
+  for(const g of ghosts){
+    ctx.globalAlpha=g.life/12*0.5;
+    drawImg(IMG.afterimage,g.x-camX-2,g.y-2,24,32,g.f<0);
+    ctx.globalAlpha=1;
+  }
+  if(state!=='dying'&&state!=='dead'){
+    const frames=IMG[hero.pose]||IMG.idle;
+    const im=frames[Math.floor(hero.anim/(hero.pose==='run'?5:12))%frames.length];
+    drawImg(im,hero.x-camX-2,hero.y-2,24,32,hero.facing<0);
+    if(dustFx) drawImg(IMG.fxDust[dustFx.f],dustFx.x-camX-16,dustFx.y-10,32,20);
+    if(puffFx) drawImg(IMG.fxPuff[puffFx.f],puffFx.x-camX-16,puffFx.y-10,32,20);
+  }else{
+    drawImg(IMG.fxDeath[deathFxFrame],hero.x-camX-12,hero.y-8,48,48);
+    for(const p of particles){ ctx.fillStyle=p.c; ctx.fillRect(p.x-camX,p.y,p.sz,p.sz); }
+    ctx.globalAlpha=0.75; drawImg(imgPaths.deathCrack,0,0,W,H); ctx.globalAlpha=1;
+    ctx.fillStyle='rgba(217,52,52,'+(0.18*Math.max(0,1-deathTimer/50))+')'; ctx.fillRect(0,0,W,H);
+  }
+
+  if(state==='play'||state==='dying'){
+    ctx.font='bold 9px "Courier New",monospace';
+    ctx.fillStyle='#16221b'; ctx.fillRect(6,6,196,17);
+    ctx.fillStyle='#f7e27a'; ctx.fillText('ST '+String(levelIdx+1).padStart(2,'0')+'/20  '+LV.name+'  x'+deaths,12,18);
+    ctx.fillStyle='#16221b'; ctx.fillRect(W-118,6,112,17);
+    ctx.fillStyle='#7ed957'; ctx.fillText('DASH '+(hero.dashCd<=0?'READY':'-----'),W-112,18);
+    ctx.fillStyle='rgba(22,34,27,.8)'; ctx.fillRect(0,H-5,W,5);
+    ctx.fillStyle='#7ed957'; ctx.fillRect(0,H-5,Math.min(W,hero.x/LV.len*W),5);
+  }
+  ctx.restore();
+  camX=Math.max(0,Math.min(Math.max(0,LV?LV.len-W:0),hero.x-140));
+}
+
+function loop(){ if(ready&&LV){ update(); render(); } requestAnimationFrame(loop); }
+loadLevel(0); state='title'; renderLevelGrid();
+</script>
+</body>
+</html>
